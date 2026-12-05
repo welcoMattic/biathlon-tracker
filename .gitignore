@@ -26,3 +26,5 @@ phpunit.xml.dist
 /public/workbox/
 ###< spomky-labs/pwa-bundle ###
 /public/site.webmanifest
+/public/idb/
+/public/pwa/

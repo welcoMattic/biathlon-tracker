@@ -78,6 +78,17 @@ final class IbuClient
     }
 
     /**
+     * Liste des engag\u00e9s (start list) d'une course : tableau "Results" avec
+     * StartOrder, Bib, IBUId, Name, Nat, StartTime... Vide si non publi\u00e9e.
+     *
+     * @return array<string, mixed>
+     */
+    public function startList(string $raceId): array
+    {
+        return $this->get('StartList', ['RaceId' => $raceId]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function athleteSearch(string $familyName = '', string $givenName = ''): array

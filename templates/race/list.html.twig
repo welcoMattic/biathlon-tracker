@@ -39,7 +39,7 @@
                             <tr>
                                 <td class="athlete-cell"><a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a></td>
                                 <td class="muted">{{ race.event.name }}</td>
-                                <td class="mono">{{ race.startTime|date('d/m/Y H:i') }}</td>
+                                <td class="mono" title="{{ race.startTime|date('d/m/Y H:i') }}">{{ race.startTime|relative_date }}</td>
                                 <td>
                                     {% if race.status == 'live' %}<span class="badge-live">Live</span>
                                     {% else %}<span class="tag">{{ race.status|status_label }}</span>{% endif %}

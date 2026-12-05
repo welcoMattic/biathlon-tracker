@@ -16,7 +16,7 @@
                     <li>
                         <div class="main">
                             <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
-                            <span class="sub">{{ race.event.name }} · départ {{ race.startTime|date('d/m/Y H:i') }}</span>
+                            <span class="sub">{{ race.event.name }} · départ <span title="{{ race.startTime|date('d/m/Y H:i') }}">{{ race.startTime|relative_date }}</span></span>
                         </div>
                         <span class="badge-live">Live</span>
                     </li>
@@ -40,7 +40,7 @@
                         <li>
                             <div class="main">
                                 <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
-                                <span class="sub">{{ race.event.name }} · {{ race.startTime|date('d/m/Y H:i') }}</span>
+                                <span class="sub">{{ race.event.name }} · <span title="{{ race.startTime|date('d/m/Y H:i') }}">{{ race.startTime|relative_date }}</span></span>
                             </div>
                             <span class="tag">{{ race.status|status_label }}</span>
                         </li>

@@ -46,15 +46,25 @@ class Race
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $resultsLastFetchedAt = null;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $startListLastFetchedAt = null;
+
     /**
      * @var Collection<int, RaceResult>
      */
     #[ORM\OneToMany(targetEntity: RaceResult::class, mappedBy: 'race', cascade: ['persist'])]
     private Collection $results;
 
+    /**
+     * @var Collection<int, RaceEntrant>
+     */
+    #[ORM\OneToMany(targetEntity: RaceEntrant::class, mappedBy: 'race', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $entrants;
+
     public function __construct()
     {
         $this->results = new ArrayCollection();
+        $this->entrants = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -168,11 +178,31 @@ class Race
         return $this;
     }
 
+    public function getStartListLastFetchedAt(): ?\DateTimeImmutable
+    {
+        return $this->startListLastFetchedAt;
+    }
+
+    public function setStartListLastFetchedAt(?\DateTimeImmutable $startListLastFetchedAt): static
+    {
+        $this->startListLastFetchedAt = $startListLastFetchedAt;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, RaceResult>
      */
     public function getResults(): Collection
     {
         return $this->results;
+    }
+
+    /**
+     * @return Collection<int, RaceEntrant>
+     */
+    public function getEntrants(): Collection
+    {
+        return $this->entrants;
     }
 }

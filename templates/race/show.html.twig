@@ -9,7 +9,7 @@
         <h1>{{ race.name }}</h1>
         <p>
             {{ race.event.name }}{% if race.event.location %} ({{ race.event.location }}){% endif %}
-            · départ {{ race.startTime|date('d/m/Y H:i') }}
+            · départ <span title="{{ race.startTime|date('d/m/Y H:i') }}">{{ race.startTime|relative_date }}</span>
             · {% if race.status == 'live' %}<span class="badge-live">Live</span>
             {% else %}<span class="tag">{{ race.status|status_label }}</span>{% endif %}
         </p>
@@ -17,6 +17,38 @@
 
     {% if race.status == 'live' or (race.startTime <= date() and race.startTime > date('-4 hours')) %}
         {{ component('race_live_board', { raceId: race.raceId, polling: 15000 }) }}
+    {% endif %}
+
+    {% if race.status == 'scheduled' %}
+        <section class="card">
+            <h2>Engag\u00e9s{% if entrants is not empty %} <span class="muted" style="font-weight:400;font-size:0.85rem">({{ entrants|length }})</span>{% endif %}</h2>
+            {% if entrants is empty %}
+                <p class="muted" style="margin:0">La liste des engag\u00e9s n'est pas encore publi\u00e9e par l'IBU (g\u00e9n\u00e9ralement 24-48 h avant le d\u00e9part).</p>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Ordre</th><th>Dossard</th><th>Athl\u00e8te</th><th>Nation</th><th>D\u00e9part</th></tr></thead>
+                        <tbody>
+                            {% for entrant in entrants %}
+                                <tr>
+                                    <td class="mono muted">{{ entrant.startOrder ?? loop.index }}</td>
+                                    <td class="mono muted">{{ entrant.bib }}</td>
+                                    <td class="athlete-cell">
+                                        {% if entrant.athlete %}
+                                            <a href="{{ path('app_athlete_show', { ibuId: entrant.athlete.ibuId }) }}">{{ entrant.athlete.fullName }}</a>
+                                        {% else %}
+                                            {{ entrant.name }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="mono">{{ entrant.nation|nation_flag|raw }} {{ entrant.nation }}</td>
+                                    <td class="mono">{{ entrant.startTime ? entrant.startTime|date('H:i') : '\u2014' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
     {% endif %}
 
     {% if results is not empty %}

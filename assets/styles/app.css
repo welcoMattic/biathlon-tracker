@@ -142,6 +142,9 @@ a:hover {
 }
 
 .topnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--muted);
     padding: 0.45rem 0.8rem;
     border-radius: 999px;
@@ -255,7 +258,9 @@ a:hover {
 }
 
 .chip {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     padding: 0.42rem 0.85rem;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -310,12 +315,34 @@ a:hover {
 }
 
 .list li {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.7rem 0.2rem;
     border-bottom: 1px solid var(--line);
+}
+
+.list li .main a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.table tr {
+    position: relative;
+}
+
+.table a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+a, button, .chip, .theme-toggle, .tabbar a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .list li:last-child {
@@ -551,7 +578,7 @@ a:hover {
         font-size: 0.66rem;
         font-weight: 700;
         text-decoration: none;
-        min-height: 44px;
+        min-height: 48px;
     }
 
     .tabbar a svg {
@@ -593,8 +620,8 @@ a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--bg-soft);

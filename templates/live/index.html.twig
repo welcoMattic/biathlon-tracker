@@ -14,7 +14,7 @@
     {% else %}
         {% for race in races %}
             <section style="margin-bottom:1.1rem">
-                <h2 style="margin:0 0 0.6rem;font-size:1rem">{{ race.name }} <span class="muted" style="font-weight:400;font-size:0.85rem">— {{ race.event.name }}, départ {{ race.startTime|date('d/m/Y H:i') }}</span></h2>
+                <h2 style="margin:0 0 0.6rem;font-size:1rem">{{ race.name }} <span class="muted" style="font-weight:400;font-size:0.85rem">— {{ race.event.name }}, départ <span title="{{ race.startTime|date('d/m/Y H:i') }}">{{ race.startTime|relative_date }}</span></span></h2>
                 {{ component('race_live_board', { raceId: race.raceId, polling: 15000 }) }}
             </section>
         {% endfor %}

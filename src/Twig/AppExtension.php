@@ -41,6 +41,23 @@ final class AppExtension extends AbstractExtension
         );
     }
 
+    #[AsTwigFilter('relative_date')]
+    public function relativeDate(\DateTimeInterface $date): string
+    {
+        $today = new \DateTimeImmutable('today');
+        $day = \DateTimeImmutable::createFromInterface($date)->setTime(0, 0);
+        $diff = (int) $today->diff($day)->format('%r%a');
+
+        return match (true) {
+            0 === $diff => "Aujourd'hui",
+            1 === $diff => 'Demain',
+            -1 === $diff => 'Hier',
+            $diff > 1 && $diff <= 7 => 'Dans '.$diff.' j',
+            $diff < -1 && $diff >= -7 => 'Il y a '.-$diff.' j',
+            default => $date->format('d/m/Y'),
+        };
+    }
+
     #[AsTwigFilter('medal')]
     public function medal(?int $rank): string
     {

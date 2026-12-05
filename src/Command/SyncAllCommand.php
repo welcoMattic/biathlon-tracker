@@ -35,7 +35,7 @@ final class SyncAllCommand extends Command
 
         $seasonOption = ['--season' => $season];
 
-        foreach (['app:ibu:sync-athletes', 'app:ibu:sync-races', 'app:ibu:sync-standings'] as $commandName) {
+        foreach (['app:ibu:sync-athletes', 'app:ibu:sync-races', 'app:ibu:sync-standings', 'app:ibu:sync-startlists'] as $commandName) {
             $command = $this->getApplication()->find($commandName);
             $code = $command->run(new ArrayInput($seasonOption), $output);
             if (Command::SUCCESS !== $code) {

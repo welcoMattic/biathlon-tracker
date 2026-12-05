@@ -3,34 +3,50 @@
 {% block title %}Athlètes - Biathlon Tracker{% endblock %}
 
 {% block body %}
-    <h1>Athlètes</h1>
+    <h1 style="margin:0.2rem 0 1rem">Athlètes</h1>
 
-    <form method="get" class="filters">
-        <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom…">
-        <select name="gender">
+    <form method="get" class="filters" role="search">
+        <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom…" aria-label="Rechercher un athlète">
+        <select name="gender" aria-label="Catégorie">
             <option value="">Tous</option>
             <option value="M" {{ gender == 'M' ? 'selected' }}>Hommes</option>
             <option value="F" {{ gender == 'F' ? 'selected' }}>Femmes</option>
         </select>
-        <button type="submit">Filtrer</button>
+        <button type="submit" class="btn">Filtrer</button>
     </form>
 
-    <p class="muted">{{ athletes|length }} athlète(s)</p>
+    <div class="chip-row" aria-label="Filtres rapides">
+        <a class="chip {{ gender == '' ? 'active' }}" href="{{ path('app_athletes', { q: q }) }}">Tous</a>
+        <a class="chip {{ gender == 'M' ? 'active' }}" href="{{ path('app_athletes', { gender: 'M', q: q }) }}">Hommes</a>
+        <a class="chip {{ gender == 'F' ? 'active' }}" href="{{ path('app_athletes', { gender: 'F', q: q }) }}">Femmes</a>
+    </div>
 
-    <table class="table">
-        <thead>
-            <tr><th>Nom</th><th>Nation</th><th>Catégorie</th></tr>
-        </thead>
-        <tbody>
-            {% for athlete in athletes %}
-                <tr>
-                    <td><a href="{{ path('app_athlete_show', { ibuId: athlete.ibuId }) }}">{{ athlete.fullName }}</a></td>
-                    <td>{{ athlete.nation }}</td>
-                    <td>{{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}</td>
-                </tr>
-            {% else %}
-                <tr><td colspan="3" class="muted">Aucun athlète en base. Lancez <code>php bin/console app:ibu:sync-athletes</code>.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <p class="muted" style="margin-top:0">{{ athletes|length }} athlète(s)</p>
+
+    {% if athletes is empty %}
+        <div class="card empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+            <p>Aucun athlète ne correspond.</p>
+            <p class="muted">Lancez <code>php bin/console app:ibu:sync-athletes</code> pour peupler la base.</p>
+        </div>
+    {% else %}
+        <div class="card" style="padding:0.4rem 0.6rem">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>Athlète</th><th>Nation</th><th>Catégorie</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for athlete in athletes %}
+                            <tr>
+                                <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: athlete.ibuId }) }}">{{ athlete.fullName }}</a></td>
+                                <td class="mono">{{ athlete.nation|nation_flag }} {{ athlete.nation }}</td>
+                                <td><span class="tag">{{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

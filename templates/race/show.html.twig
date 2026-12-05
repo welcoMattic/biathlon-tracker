@@ -3,15 +3,15 @@
 {% block title %}{{ race.name }} - Biathlon Tracker{% endblock %}
 
 {% block body %}
-    <p><a href="{{ path('app_races') }}">← Courses</a></p>
+    <p style="margin:0.2rem 0 1rem"><a href="{{ path('app_races') }}">← Courses</a></p>
 
-    <section class="card">
+    <section class="hero">
         <h1>{{ race.name }}</h1>
-        <p class="muted">
-            {{ race.event.name }} ({{ race.event.location ?? '' }})
-            — départ {{ race.startTime|date('d/m/Y H:i') }}
-            {% if race.status == 'live' %}· <span class="live-badge">EN DIRECT</span>
-            {% elseif race.status == 'finished' %}· Terminée{% endif %}
+        <p>
+            {{ race.event.name }}{% if race.event.location %} ({{ race.event.location }}){% endif %}
+            · départ {{ race.startTime|date('d/m/Y H:i') }}
+            · {% if race.status == 'live' %}<span class="badge-live">Live</span>
+            {% else %}<span class="tag">{{ race.status|status_label }}</span>{% endif %}
         </p>
     </section>
 
@@ -22,22 +22,24 @@
     {% if results is not empty %}
         <section class="card">
             <h2>Classement de la course</h2>
-            <table class="table">
-                <thead><tr><th>Rang</th><th>Dossard</th><th>Athlète</th><th>Nation</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
-                <tbody>
-                    {% for result in results %}
-                        <tr>
-                            <td>{{ result.rank ?? '—' }}</td>
-                            <td>{{ result.bib ?? '' }}</td>
-                            <td><a href="{{ path('app_athlete_show', { ibuId: result.athlete.ibuId }) }}">{{ result.athlete.fullName }}</a></td>
-                            <td>{{ result.athlete.nation }}</td>
-                            <td>{{ result.resultTime ?? result.status ?? '—' }}</td>
-                            <td>{{ result.behind ?? '' }}</td>
-                            <td>{{ result.shooting ?? '' }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Rang</th><th>Dossard</th><th>Athlète</th><th>Nation</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
+                    <tbody>
+                        {% for result in results %}
+                            <tr>
+                                <td class="rank">{{ result.rank|medal }}</td>
+                                <td class="mono muted">{{ result.bib ?? '' }}</td>
+                                <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: result.athlete.ibuId }) }}">{{ result.athlete.fullName }}</a></td>
+                                <td class="mono">{{ result.athlete.nation|nation_flag }} {{ result.athlete.nation }}</td>
+                                <td class="mono">{{ result.resultTime ?? result.status ?? '—' }}</td>
+                                <td class="mono muted">{{ result.behind ?? '' }}</td>
+                                <td class="mono">{{ result.shooting ?? '' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </section>
     {% endif %}
 {% endblock %}

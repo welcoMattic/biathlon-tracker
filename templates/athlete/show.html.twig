@@ -3,11 +3,12 @@
 {% block title %}{{ athlete.fullName }} - Biathlon Tracker{% endblock %}
 
 {% block body %}
-    <p><a href="{{ path('app_athletes') }}">← Athlètes</a></p>
+    <p style="margin:0.2rem 0 1rem"><a href="{{ path('app_athletes') }}">← Athlètes</a></p>
 
-    <section class="card">
+    <section class="hero">
         <h1>{{ athlete.fullName }}</h1>
-        <p class="muted">
+        <p>
+            <span class="mono" style="font-size:1.1rem">{{ athlete.nation|nation_flag }}</span>
             {{ athlete.nation }} ·
             {{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}
             {% if athlete.birthDate %}· né(e) le {{ athlete.birthDate|date('d/m/Y') }}{% endif %}
@@ -17,39 +18,44 @@
     {% if cupStandings is not empty %}
         <section class="card">
             <h2>Classements Coupe du monde</h2>
-            <table class="table">
-                <thead><tr><th>Coupe</th><th>Rang</th><th>Points</th></tr></thead>
-                <tbody>
-                    {% for standing in cupStandings %}
-                        <tr>
-                            <td><a href="{{ path('app_standings', { cup: standing.cup.cupId }) }}">{{ standing.cup.name }}</a></td>
-                            <td>{{ standing.rank }}</td>
-                            <td class="num">{{ standing.score }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <ul class="list">
+                {% for standing in cupStandings %}
+                    <li>
+                        <div class="main">
+                            <a href="{{ path('app_standings', { cup: standing.cup.cupId }) }}">{{ standing.cup.name }}</a>
+                        </div>
+                        <div style="text-align:right">
+                            <span class="rank">{{ standing.rank|medal }}</span>
+                            <span class="mono num muted">{{ standing.score }} pts</span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
         </section>
     {% endif %}
 
     <section class="card">
         <h2>Derniers résultats</h2>
-        <table class="table">
-            <thead><tr><th>Course</th><th>Date</th><th>Rang</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
-            <tbody>
-                {% for result in recentResults %}
-                    <tr>
-                        <td><a href="{{ path('app_race_show', { raceId: result.race.raceId }) }}">{{ result.race.name }}</a></td>
-                        <td>{{ result.race.startTime|date('d/m/Y') }}</td>
-                        <td>{{ result.rank ?? '—' }}</td>
-                        <td>{{ result.resultTime ?? result.status ?? '—' }}</td>
-                        <td>{{ result.behind ?? '' }}</td>
-                        <td>{{ result.shooting ?? '' }}</td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="6" class="muted">Aucun résultat.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        {% if recentResults is empty %}
+            <div class="empty"><p class="muted">Aucun résultat enregistré pour le moment.</p></div>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Course</th><th>Date</th><th>Rang</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
+                    <tbody>
+                        {% for result in recentResults %}
+                            <tr>
+                                <td class="athlete-cell"><a href="{{ path('app_race_show', { raceId: result.race.raceId }) }}">{{ result.race.name }}</a></td>
+                                <td class="mono">{{ result.race.startTime|date('d/m/Y') }}</td>
+                                <td class="rank">{{ result.rank|medal }}</td>
+                                <td class="mono">{{ result.resultTime ?? result.status ?? '—' }}</td>
+                                <td class="mono muted">{{ result.behind ?? '' }}</td>
+                                <td class="mono">{{ result.shooting ?? '' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
     </section>
 {% endblock %}

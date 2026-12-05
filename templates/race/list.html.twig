@@ -3,36 +3,52 @@
 {% block title %}Courses - Biathlon Tracker{% endblock %}
 
 {% block body %}
-    <h1>Courses — saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</h1>
+    <h1 style="margin:0.2rem 0 1rem">Courses <span class="muted" style="font-weight:400;font-size:0.9rem">— saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</span></h1>
 
     <form method="get" class="filters">
-        <input type="text" name="season" value="{{ season }}" placeholder="Saison (ex. 2526)" size="8">
-        <select name="status">
+        <input type="text" name="season" value="{{ season }}" placeholder="Saison (ex. 2627)" size="8" inputmode="numeric" aria-label="Saison">
+        <select name="status" aria-label="Statut">
             <option value="">Tous les statuts</option>
             <option value="scheduled" {{ status == 'scheduled' ? 'selected' }}>À venir</option>
             <option value="live" {{ status == 'live' ? 'selected' }}>En direct</option>
             <option value="finished" {{ status == 'finished' ? 'selected' }}>Terminées</option>
         </select>
-        <button type="submit">Filtrer</button>
+        <button type="submit" class="btn">Filtrer</button>
     </form>
 
-    <table class="table">
-        <thead><tr><th>Course</th><th>Événement</th><th>Départ</th><th>Statut</th></tr></thead>
-        <tbody>
-            {% for race in races %}
-                <tr>
-                    <td><a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a></td>
-                    <td>{{ race.event.name }}</td>
-                    <td>{{ race.startTime|date('d/m/Y H:i') }}</td>
-                    <td>
-                        {% if race.status == 'live' %}<span class="live-badge">EN DIRECT</span>
-                        {% elseif race.status == 'finished' %}<span class="muted">Terminée</span>
-                        {% else %}<span class="muted">À venir</span>{% endif %}
-                    </td>
-                </tr>
-            {% else %}
-                <tr><td colspan="4" class="muted">Aucune course. Lancez <code>php bin/console app:ibu:sync-races</code>.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="chip-row" aria-label="Filtres rapides">
+        <a class="chip {{ status == '' ? 'active' }}" href="{{ path('app_races', { season: season }) }}">Toutes</a>
+        <a class="chip {{ status == 'scheduled' ? 'active' }}" href="{{ path('app_races', { season: season, status: 'scheduled' }) }}">À venir</a>
+        <a class="chip {{ status == 'live' ? 'active' }}" href="{{ path('app_races', { season: season, status: 'live' }) }}">En direct</a>
+        <a class="chip {{ status == 'finished' ? 'active' }}" href="{{ path('app_races', { season: season, status: 'finished' }) }}">Terminées</a>
+    </div>
+
+    {% if races is empty %}
+        <div class="card empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v18M6 4h11l-2.5 4L17 12H6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Aucune course pour ces filtres.</p>
+            <p class="muted">Lancez <code>php bin/console app:ibu:sync-races</code>.</p>
+        </div>
+    {% else %}
+        <div class="card" style="padding:0.4rem 0.6rem">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Course</th><th>Événement</th><th>Départ</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        {% for race in races %}
+                            <tr>
+                                <td class="athlete-cell"><a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a></td>
+                                <td class="muted">{{ race.event.name }}</td>
+                                <td class="mono">{{ race.startTime|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    {% if race.status == 'live' %}<span class="badge-live">Live</span>
+                                    {% else %}<span class="tag">{{ race.status|status_label }}</span>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

@@ -5,21 +5,24 @@
 {% block body %}
     <section class="hero">
         <h1>Saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }} — Coupe du monde de biathlon</h1>
-        <p>{{ athleteCount }} athlètes suivis.</p>
+        <p>{{ athleteCount }} athlètes suivis · données officielles IBU</p>
     </section>
 
     {% if liveRaces is not empty %}
-        <section class="card live-section">
-            <h2><span class="live-badge">EN DIRECT</span> Courses en cours</h2>
-            <ul class="race-list">
+        <section class="card">
+            <h2><span class="badge-live">En direct</span> Courses en cours</h2>
+            <ul class="list">
                 {% for race in liveRaces %}
                     <li>
-                        <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
-                        <span class="muted">{{ race.event.name }} — départ {{ race.startTime|date('d/m/Y H:i') }}</span>
+                        <div class="main">
+                            <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
+                            <span class="sub">{{ race.event.name }} · départ {{ race.startTime|date('d/m/Y H:i') }}</span>
+                        </div>
+                        <span class="badge-live">Live</span>
                     </li>
                 {% endfor %}
             </ul>
-            <p><a href="{{ path('app_live') }}">Voir le direct →</a></p>
+            <p style="margin:0.6rem 0 0"><a href="{{ path('app_live') }}">Voir le direct →</a></p>
         </section>
     {% endif %}
 
@@ -27,13 +30,19 @@
         <section class="card">
             <h2>Prochaines courses</h2>
             {% if upcomingRaces is empty %}
-                <p class="muted">Aucune course à venir. Lancez <code>php bin/console app:ibu:sync-races</code>.</p>
+                <div class="empty">
+                    <p>Aucune course à venir.</p>
+                    <p class="muted">Lancez <code>php bin/console app:ibu:sync-races</code> pour peupler le calendrier.</p>
+                </div>
             {% else %}
-                <ul class="race-list">
+                <ul class="list">
                     {% for race in upcomingRaces %}
                         <li>
-                            <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
-                            <span class="muted">{{ race.event.name }} — {{ race.startTime|date('d/m/Y H:i') }}</span>
+                            <div class="main">
+                                <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
+                                <span class="sub">{{ race.event.name }} · {{ race.startTime|date('d/m/Y H:i') }}</span>
+                            </div>
+                            <span class="tag">{{ race.status|status_label }}</span>
                         </li>
                     {% endfor %}
                 </ul>
@@ -43,21 +52,25 @@
         <section class="card">
             <h2>En tête du classement général</h2>
             {% for gender, rows in topStandings %}
-                <h3>{{ gender == 'F' ? 'Femmes' : (gender == 'M' ? 'Hommes' : 'Mixte') }}</h3>
-                <table class="table">
-                    <tbody>
+                <h3 style="margin:0.2rem 0 0.5rem;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">{{ gender == 'F' ? 'Femmes' : (gender == 'M' ? 'Hommes' : 'Mixte') }}</h3>
+                {% if rows is empty %}
+                    <div class="empty"><p class="muted">Classement indisponible.</p></div>
+                {% else %}
+                    <ul class="list">
                         {% for row in rows %}
-                            <tr>
-                                <td>{{ row.rank }}</td>
-                                <td><a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a></td>
-                                <td>{{ row.athlete.nation }}</td>
-                                <td class="num">{{ row.score }} pts</td>
-                            </tr>
+                            <li>
+                                <div class="main">
+                                    <span class="rank">{{ row.rank|medal }}</span>
+                                    <a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a>
+                                    <span class="sub">{{ row.athlete.nation|nation_flag }} {{ row.athlete.nation }}</span>
+                                </div>
+                                <span class="mono num">{{ row.score }} pts</span>
+                            </li>
                         {% endfor %}
-                    </tbody>
-                </table>
+                    </ul>
+                {% endif %}
             {% else %}
-                <p class="muted">Aucun classement disponible. Lancez <code>php bin/console app:ibu:sync-standings</code>.</p>
+                <div class="empty"><p class="muted">Aucun classement disponible.</p><p>Lancez <code>php bin/console app:ibu:sync-standings</code>.</p></div>
             {% endfor %}
         </section>
     </div>

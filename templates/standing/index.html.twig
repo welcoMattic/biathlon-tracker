@@ -3,34 +3,40 @@
 {% block title %}Classements - Biathlon Tracker{% endblock %}
 
 {% block body %}
-    <h1>Classements — saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</h1>
+    <h1 style="margin:0.2rem 0 1rem">Classements <span class="muted" style="font-weight:400;font-size:0.9rem">— saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</span></h1>
 
-    <nav class="filters">
-        {% for c in cups %}
-            <a class="chip {{ cup and c.cupId == cup.cupId ? 'chip-active' }}" href="{{ path('app_standings', { season: season, cup: c.cupId }) }}">{{ c.name }}</a>
-        {% endfor %}
-    </nav>
+    {% if cups is not empty %}
+        <div class="chip-row" aria-label="Choisir une coupe">
+            {% for c in cups %}
+                <a class="chip {{ cup and c.cupId == cup.cupId ? 'active' }}" href="{{ path('app_standings', { season: season, cup: c.cupId }) }}">{{ c.name }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     {% if cup %}
-        <section class="card">
-            <h2>{{ cup.name }}</h2>
-            <table class="table">
-                <thead><tr><th>Rang</th><th>Athlète</th><th>Nation</th><th>Points</th></tr></thead>
-                <tbody>
-                    {% for row in standings %}
-                        <tr>
-                            <td>{{ row.rank }}</td>
-                            <td><a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a></td>
-                            <td>{{ row.athlete.nation }}</td>
-                            <td class="num">{{ row.score }}</td>
-                        </tr>
-                    {% else %}
-                        <tr><td colspan="4" class="muted">Classement vide. Lancez <code>php bin/console app:ibu:sync-standings</code>.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <section class="card" style="padding:0.4rem 0.6rem">
+            <h2 style="padding:0.6rem 0.5rem 0">{{ cup.name }}</h2>
+            {% if standings is empty %}
+                <div class="empty"><p class="muted">Classement vide.</p><p>Lancez <code>php bin/console app:ibu:sync-standings</code>.</p></div>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Rang</th><th>Athlète</th><th>Nation</th><th class="num">Points</th></tr></thead>
+                        <tbody>
+                            {% for row in standings %}
+                                <tr>
+                                    <td class="rank">{{ row.rank|medal }}</td>
+                                    <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a></td>
+                                    <td class="mono">{{ row.athlete.nation|nation_flag }} {{ row.athlete.nation }}</td>
+                                    <td class="num mono">{{ row.score }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
         </section>
     {% else %}
-        <p class="muted">Aucune coupe pour cette saison.</p>
+        <div class="card empty"><p class="muted">Aucune coupe pour cette saison.</p></div>
     {% endif %}
 {% endblock %}

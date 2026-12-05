@@ -30,8 +30,9 @@
 | `APP_SECRET` | `openssl rand -hex 32` | secret Symfony (générer une valeur aléatoire) |
 | `CC_WEBROOT` | `/public` | DocumentRoot Apache (sinon composer.json/.env exposés) |
 | `CC_PHP_VERSION` | `8.4` | runtime PHP 8.4 |
+| `CC_PHP_COMPOSER_FLAGS` | `--no-interaction --no-progress` | retire le `--no-scripts` par défaut du build : les auto-scripts Composer (dont `importmap:install`) s’exécutent pendant le build |
 | `CC_HEALTH_CHECK_PATH` | `/health` | healthcheck (route légère sans DB) |
-| `CC_POST_BUILD_HOOK` | `./clevercloud/post-build.sh` | warmup cache prod + compilation AssetMapper |
+| `CC_POST_BUILD_HOOK` | `./clevercloud/post-build.sh` | warmup cache prod + `importmap:install` (assets/vendor est gitignored) + `asset-mapper:compile` |
 | `CC_PRE_RUN_HOOK` | `if [ "$INSTANCE_NUMBER" = 0 ]; then bash ./clevercloud/pre-run.sh; fi` | migrations + setup queue Messenger + premier sync IBU |
 | `CC_WORKER_COMMAND_0` | `php bin/console messenger:consume async --time-limit=3500` | consommation de la queue (fetchs live) |
 | `CC_WORKER_COMMAND_1` | `php bin/console scheduler:run` | scheduler interne : `app:ibu:sync-live` toutes les minutes (`#[AsCronTask]`) |

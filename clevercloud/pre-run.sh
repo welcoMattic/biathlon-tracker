@@ -6,7 +6,7 @@ export APP_ENV=prod
 export APP_DEBUG=0
 export APP_SECRET="${APP_SECRET:-$(openssl rand -hex 32)}"
 
-if [ -n "$POSTGRESQL_ADDON_URI" ] || [ -n "$DATABASE_URL" ]; then
+if [ -n "$POSTGRESQL_ADDON_URI" ]; then
     php bin/console doctrine:migrations:migrate --no-interaction --env=prod
     php bin/console messenger:setup-transports --no-interaction --env=prod
     php bin/console app:ibu:sync-all --env=prod || true

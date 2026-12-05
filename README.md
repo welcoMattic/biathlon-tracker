@@ -18,6 +18,7 @@ suivi live des courses en cours, classements des courses et classements de la Co
 
 ```bash
 composer install
+php bin/console importmap:install   # télécharge assets/vendor (gitignored)
 docker compose up -d            # PostgreSQL 16
 cp .env.local.example .env.local 2>/dev/null || true   # ajuster DATABASE_URL si besoin
 php bin/console doctrine:migrations:migrate --no-interaction

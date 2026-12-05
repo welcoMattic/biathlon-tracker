@@ -32,10 +32,10 @@
 | `APP_SECRET` | `openssl rand -hex 32` | secret Symfony (générer une valeur aléatoire) |
 | `CC_WEBROOT` | `/public` | DocumentRoot Apache (sinon composer.json/.env exposés) |
 | `CC_PHP_VERSION` | `8.4` | runtime PHP 8.4 |
+| `CC_COMPOSER_VERSION` | `2` | pinne Composer 2 au build |
 | `CC_PHP_COMPOSER_FLAGS` | `--no-interaction --no-progress` | retire le `--no-scripts` par défaut du build : les auto-scripts Composer (dont `importmap:install`) s’exécutent pendant le build |
-| `CC_HEALTH_CHECK_PATH` | `/health` | healthcheck (route légère sans DB) |
-| `CC_POST_BUILD_HOOK` | `./clevercloud/post-build.sh` | warmup cache prod + `importmap:install` (assets/vendor est gitignored) + `asset-mapper:compile` |
-| `CC_PRE_RUN_HOOK` | `if [ "$INSTANCE_NUMBER" = 0 ]; then bash ./clevercloud/pre-run.sh; fi` | migrations + setup queue Messenger + premier sync IBU |
+| `CC_HEALTH_CHECK_PATH` | `/cc-health` | healthcheck (listener `HealthCheckListener`, sans DB, prioritaire) |
+| `CC_POST_BUILD_HOOK` | `./clevercloud/post-build.sh` | `importmap:install` (assets/vendor est gitignored) + `asset-map:compile` + `cache:warmup` + migrations Doctrine + setup queue Messenger — une seule fois par commit |
 | `CC_WORKER_COMMAND_0` | `php bin/console messenger:consume async --time-limit=3500` | consommation de la queue (fetchs live) |
 | `CC_WORKER_COMMAND_1` | `php bin/console scheduler:run` | scheduler interne : `app:ibu:sync-live` toutes les minutes (`#[AsCronTask]`) |
 | `IBU_API_KEY` | *(optionnel)* | clé API IBU ; si vide, elle est récupérée automatiquement sur biathlonresults.com et cachée 24 h en base |
@@ -57,7 +57,9 @@ curl https://<app>.cleverapps.io/health        # -> OK
 curl https://<app>.cleverapps.io/api/live | head # JSON : courses live + top classements
 ```
 
-Ordre des opérations au build/démarrage : composer install (auto) → `post-build.sh` (cache prod + assets) → `pre-run.sh` sur l’instance 0 (migrations, queue, sync IBU) → workers (`messenger:consume`, `scheduler:run`) démarrés après le healthcheck.
+Ordre des opérations : composer install (auto) → `post-build.sh` (importmap + assets + cache + migrations + queue) → démarrage → healthcheck `GET /cc-health` → workers (`messenger:consume`, `scheduler:run`).
+
+Le premier sync IBU se fait au premier démarrage via `CC_WORKER_COMMAND_1` (`scheduler:run` lance `app:ibu:sync-live` chaque minute) ; pour un premier peuplement immédiat : `clever run "php bin/console app:ibu:sync-all"` ou via la console.
 
 ## Notes
 

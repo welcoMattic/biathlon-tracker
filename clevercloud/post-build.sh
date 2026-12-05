@@ -1,15 +1,24 @@
-#!/bin/bash
-# Hook CC_POST_BUILD_HOOK : exécuté pendant le build Clever Cloud, après le composer install.
-# assets/vendor/ est gitignored : les packages JS de l'importmap sont téléchargés ici (importmap:install),
-# sinon asset-mapper:compile échoue ("vendor asset is missing").
+#!/bin/bash -l
+# Hook CC_POST_BUILD_HOOK (recette série blog.welcomattic.com "Symfony sur Clever Cloud #2") :
+# exécuté une seule fois par commit, pendant le build, avant l'archive.
 set -euo pipefail
 
-# Force l'environnement prod même si les env vars de l'app ne sont pas encore appliquées au build.
 export APP_ENV=prod
 export APP_DEBUG=0
-# Secours si APP_SECRET n'est pas défini : aucune session/CSRF côté app, une valeur aléatoire par build suffit.
+# Secours si APP_SECRET n'est pas défini (aucune session côté app).
 export APP_SECRET="${APP_SECRET:-$(openssl rand -hex 32)}"
 
-php bin/console cache:warmup --env=prod
-php bin/console importmap:install --env=prod
-php bin/console asset-map:compile
+echo "==> Importmap packages"
+php bin/console importmap:install --env=prod --no-debug
+
+echo "==> Compiling assets"
+php bin/console asset-map:compile --env=prod --no-debug
+
+echo "==> Warming up the cache"
+php bin/console cache:warmup --env=prod --no-debug
+
+echo "==> Doctrine migrations"
+php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=prod --no-debug
+
+echo "==> Messenger transports"
+php bin/console messenger:setup-transports --no-interaction --env=prod --no-debug

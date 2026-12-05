@@ -13,6 +13,7 @@
         "doctrine/orm": "^3.8",
         "dragonmantank/cron-expression": "^3.6",
         "spomky-labs/pwa-bundle": "^1.5",
+        "symfony/apache-pack": "*",
         "symfony/asset-mapper": "^8.2",
         "symfony/console": "^8.2",
         "symfony/doctrine-messenger": "^8.2",
@@ -63,7 +64,7 @@
     },
     "extra": {
         "symfony": {
-            "allow-contrib": false,
+            "allow-contrib": true,
             "require": "^8.2"
         }
     }

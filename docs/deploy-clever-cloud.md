@@ -7,6 +7,8 @@
 
 ## 2. Créer l’application depuis GitHub (Console)
 
+> **Ne jamais définir `CC_RUN_COMMAND`** (ni changer le port) : le runtime PHP Apache managé écoute déjà sur le port public attendu par Clever Cloud. Un `php -S ...` custom provoque des 404/503 (l’edge n’atteint pas l’app). Type d’app requis : **PHP** (Apache + PHP-FPM), branche suivie : `main`.
+
 1. Console Clever Cloud → **Create an application** → section **"Create an application from a GitHub repository"**.
 2. **Link your GitHub account** et autoriser Clever Cloud sur GitHub (l’app a besoin des droits d’admin sur le dépôt pour poser le webhook).
 3. Sélectionner le dépôt `welcoMattic/biathlon-tracker`, choisir la branche à suivre (par défaut la branche par défaut ; modifiable ensuite dans l’onglet **Information** de l’app).

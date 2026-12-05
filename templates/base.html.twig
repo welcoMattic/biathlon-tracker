@@ -4,8 +4,15 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="description" content="Suivi des saisons de biathlon d'hiver : direct, résultats et classements Coupe du monde IBU.">
-        <meta name="theme-color" content="#0a1428">
         <title>{% block title %}Biathlon Tracker{% endblock %}</title>
+        <script>
+            (function () {
+                var t = null;
+                try { t = localStorage.getItem('theme'); } catch (e) {}
+                if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+                document.documentElement.dataset.theme = t;
+            })();
+        </script>
         {{ pwa() }}
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('app.css') }}">
@@ -31,6 +38,12 @@
                 <a href="{{ path('app_athletes') }}" class="{{ app.request.attributes.get('_route') == 'app_athletes' ? 'active' }}">Athlètes</a>
                 <a href="{{ path('app_standings') }}" class="{{ app.request.attributes.get('_route') == 'app_standings' ? 'active' }}">Classements</a>
             </nav>
+            <div class="actions">
+                <button type="button" class="theme-toggle" data-controller="theme" data-action="click->theme#toggle" aria-label="Basculer entre le thème clair et le thème sombre" title="Thème clair / sombre">
+                    <svg data-theme-target="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+                    <svg data-theme-target="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+                </button>
+            </div>
         </header>
 
         <main class="page">

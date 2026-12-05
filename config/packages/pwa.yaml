@@ -11,9 +11,9 @@ pwa:
         scope: '/'
         display: 'standalone'
         orientation: 'portrait'
-        background_color: '#0b1f3a'
-        theme_color: '#0b1f3a'
-        dark_theme_color: '#0b1f3a'
+        background_color: '#eef2fa'
+        theme_color: '#eef2fa'
+        dark_theme_color: '#0a1428'
         icons:
             - src: 'icons/icon.svg'
               sizes: [0]

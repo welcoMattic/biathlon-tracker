@@ -401,6 +401,19 @@ a:hover {
     white-space: nowrap;
 }
 
+.flag {
+    display: inline-block;
+    width: 1.25em;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(120, 140, 180, 0.35);
+    vertical-align: -0.15em;
+    margin-right: 0.15em;
+    object-fit: cover;
+    background: var(--card, #fff);
+}
+
 /* ---------- Forms ---------- */
 .filters {
     display: flex;

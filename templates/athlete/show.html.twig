@@ -8,7 +8,7 @@
     <section class="hero">
         <h1>{{ athlete.fullName }}</h1>
         <p>
-            <span class="mono" style="font-size:1.1rem">{{ athlete.nation|nation_flag }}</span>
+            <span class="mono" style="font-size:1.1rem">{{ athlete.nation|nation_flag|raw }}</span>
             {{ athlete.nation }} ·
             {{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}
             {% if athlete.birthDate %}· né(e) le {{ athlete.birthDate|date('d/m/Y') }}{% endif %}

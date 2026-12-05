@@ -25,7 +25,7 @@
                                 <td class="rank">{{ result.rank|medal }}</td>
                                 <td class="mono muted">{{ result.bib ?? '' }}</td>
                                 <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: result.athlete.ibuId }) }}">{{ result.athlete.fullName }}</a></td>
-                                <td class="mono">{{ result.athlete.nation|nation_flag }} {{ result.athlete.nation }}</td>
+                                <td class="mono">{{ result.athlete.nation|nation_flag|raw }} {{ result.athlete.nation }}</td>
                                 <td class="mono">{{ result.resultTime ?? result.status ?? '—' }}</td>
                                 <td class="mono muted">{{ result.behind ?? '' }}</td>
                                 <td class="mono">{{ result.shooting ?? '' }}</td>

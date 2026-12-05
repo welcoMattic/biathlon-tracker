@@ -2,12 +2,21 @@
 
 namespace App\Twig;
 
-use Symfony\Component\String\UnicodeString;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Extension\AbstractExtension;
 
 final class AppExtension extends AbstractExtension
 {
+    private const ALPHA3_TO_ALPHA2 = [
+        'AUT' => 'at', 'BEL' => 'be', 'BUL' => 'bg', 'CAN' => 'ca', 'CHN' => 'cn',
+        'CRO' => 'hr', 'CZE' => 'cz', 'DEN' => 'dk', 'ESP' => 'es', 'EST' => 'ee',
+        'FIN' => 'fi', 'FRA' => 'fr', 'GBR' => 'gb', 'GER' => 'de', 'GRE' => 'gr',
+        'GRL' => 'gl', 'ITA' => 'it', 'JPN' => 'jp', 'KAZ' => 'kz', 'KOR' => 'kr',
+        'LAT' => 'lv', 'LTU' => 'lt', 'MDA' => 'md', 'NED' => 'nl', 'NOR' => 'no',
+        'POL' => 'pl', 'ROU' => 'ro', 'SLO' => 'si', 'SUI' => 'ch', 'SVK' => 'sk',
+        'SWE' => 'se', 'UKR' => 'ua', 'USA' => 'us',
+    ];
+
     #[AsTwigFilter('nation_flag')]
     public function nationFlag(?string $nation): string
     {
@@ -16,21 +25,24 @@ final class AppExtension extends AbstractExtension
             return '';
         }
 
-        $flag = '';
-        foreach (str_split($nation) as $char) {
-            $flag .= mb_chr(0x1F1E6 + (ord($char) - 65), 'UTF-8');
+        $alpha2 = self::ALPHA3_TO_ALPHA2[$nation] ?? null;
+        if (null === $alpha2) {
+            return '';
         }
 
-        return $flag;
+        return sprintf(
+            '<img class="flag" src="%s" alt="" width="18" height="13" loading="lazy" decoding="async">',
+            htmlspecialchars('/assets/icons/flags/'.$alpha2.'.svg', \ENT_QUOTES)
+        );
     }
 
     #[AsTwigFilter('medal')]
     public function medal(?int $rank): string
     {
         return match ($rank) {
-            1 => '🥇',
-            2 => '🥈',
-            3 => '🥉',
+            1 => "\u{1F947}",
+            2 => "\u{1F948}",
+            3 => "\u{1F949}",
             default => (string) ($rank ?? '—'),
         };
     }
@@ -40,7 +52,7 @@ final class AppExtension extends AbstractExtension
     {
         return match ($status) {
             'live' => 'En direct',
-            'finished' => 'Terminée',
+            'finished' => 'Terminé',
             'scheduled' => 'À venir',
             default => $status,
         };

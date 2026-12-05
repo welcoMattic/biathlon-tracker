@@ -40,7 +40,7 @@
                         {% for athlete in athletes %}
                             <tr>
                                 <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: athlete.ibuId }) }}">{{ athlete.fullName }}</a></td>
-                                <td class="mono">{{ athlete.nation|nation_flag }} {{ athlete.nation }}</td>
+                                <td class="mono">{{ athlete.nation|nation_flag|raw }} {{ athlete.nation }}</td>
                                 <td><span class="tag">{{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}</span></td>
                             </tr>
                         {% endfor %}

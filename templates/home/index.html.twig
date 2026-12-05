@@ -62,7 +62,7 @@
                                 <div class="main">
                                     <span class="rank">{{ row.rank|medal }}</span>
                                     <a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a>
-                                    <span class="sub">{{ row.athlete.nation|nation_flag }} {{ row.athlete.nation }}</span>
+                                    <span class="sub">{{ row.athlete.nation|nation_flag|raw }} {{ row.athlete.nation }}</span>
                                 </div>
                                 <span class="mono num">{{ row.score }} pts</span>
                             </li>

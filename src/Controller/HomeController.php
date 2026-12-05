@@ -26,19 +26,32 @@ final class HomeController extends AbstractController
         $season = $seasonResolver->current();
         $now = new \DateTimeImmutable();
 
-        $totalCups = $cups->findTotalScoreCups($season);
-        $topStandings = [];
-        foreach ($totalCups as $cup) {
-            $topStandings[$cup->getGender()] = array_slice($standings->findByCupOrdered($cup, 5), 0, 5);
+        // Le healthcheck Clever Cloud tape "/" par défaut : ne jamais renvoyer 500 si la base est
+        // temporairement injoignable (add-on non lié, démarrage), afficher un état vide à la place.
+        try {
+            $totalCups = $cups->findTotalScoreCups($season);
+            $topStandings = [];
+            foreach ($totalCups as $cup) {
+                $topStandings[$cup->getGender()] = array_slice($standings->findByCupOrdered($cup, 5), 0, 5);
+            }
+
+            $data = [
+                'liveRaces' => array_values(array_filter($races->findByStatus('live'), static fn ($r) => $r->getStartTime() <= $now->modify('+30 minutes'))),
+                'upcomingRaces' => $races->findUpcoming(8),
+                'currentEvent' => $events->findCurrentOrNext($now),
+                'topStandings' => $topStandings,
+                'athleteCount' => $athletes->countActive(),
+            ];
+        } catch (\Throwable) {
+            $data = [
+                'liveRaces' => [],
+                'upcomingRaces' => [],
+                'currentEvent' => null,
+                'topStandings' => [],
+                'athleteCount' => 0,
+            ];
         }
 
-        return $this->render('home/index.html.twig', [
-            'season' => $season,
-            'liveRaces' => array_values(array_filter($races->findByStatus('live'), static fn ($r) => $r->getStartTime() <= $now->modify('+30 minutes'))),
-            'upcomingRaces' => $races->findUpcoming(8),
-            'currentEvent' => $events->findCurrentOrNext($now),
-            'topStandings' => $topStandings,
-            'athleteCount' => $athletes->countActive(),
-        ]);
+        return $this->render('home/index.html.twig', ['season' => $season] + $data);
     }
 }

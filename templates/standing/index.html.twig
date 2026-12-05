@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Classements - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <h1>Classements — saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</h1>
+
+    <nav class="filters">
+        {% for c in cups %}
+            <a class="chip {{ cup and c.cupId == cup.cupId ? 'chip-active' }}" href="{{ path('app_standings', { season: season, cup: c.cupId }) }}">{{ c.name }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if cup %}
+        <section class="card">
+            <h2>{{ cup.name }}</h2>
+            <table class="table">
+                <thead><tr><th>Rang</th><th>Athlète</th><th>Nation</th><th>Points</th></tr></thead>
+                <tbody>
+                    {% for row in standings %}
+                        <tr>
+                            <td>{{ row.rank }}</td>
+                            <td><a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a></td>
+                            <td>{{ row.athlete.nation }}</td>
+                            <td class="num">{{ row.score }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="muted">Classement vide. Lancez <code>php bin/console app:ibu:sync-standings</code>.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <p class="muted">Aucune coupe pour cette saison.</p>
+    {% endif %}
+{% endblock %}

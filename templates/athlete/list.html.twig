@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Athlètes - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <h1>Athlètes</h1>
+
+    <form method="get" class="filters">
+        <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom…">
+        <select name="gender">
+            <option value="">Tous</option>
+            <option value="M" {{ gender == 'M' ? 'selected' }}>Hommes</option>
+            <option value="F" {{ gender == 'F' ? 'selected' }}>Femmes</option>
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    <p class="muted">{{ athletes|length }} athlète(s)</p>
+
+    <table class="table">
+        <thead>
+            <tr><th>Nom</th><th>Nation</th><th>Catégorie</th></tr>
+        </thead>
+        <tbody>
+            {% for athlete in athletes %}
+                <tr>
+                    <td><a href="{{ path('app_athlete_show', { ibuId: athlete.ibuId }) }}">{{ athlete.fullName }}</a></td>
+                    <td>{{ athlete.nation }}</td>
+                    <td>{{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">Aucun athlète en base. Lancez <code>php bin/console app:ibu:sync-athletes</code>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

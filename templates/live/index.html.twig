@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Direct - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <h1>Direct <span class="live-badge">LIVE</span></h1>
+
+    {% if races is empty %}
+        <p class="muted">Aucune course en cours pour le moment. Les courses à venir apparaissent ici automatiquement.</p>
+    {% else %}
+        {% for race in races %}
+            <section class="card">
+                <h2>{{ race.name }} <span class="muted">— {{ race.event.name }}, départ {{ race.startTime|date('d/m/Y H:i') }}</span></h2>
+                {{ component('race_live_board', { raceId: race.raceId, polling: 15000 }) }}
+            </section>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

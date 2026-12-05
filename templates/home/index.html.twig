@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>Saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }} — Coupe du monde de biathlon</h1>
+        <p>{{ athleteCount }} athlètes suivis.</p>
+    </section>
+
+    {% if liveRaces is not empty %}
+        <section class="card live-section">
+            <h2><span class="live-badge">EN DIRECT</span> Courses en cours</h2>
+            <ul class="race-list">
+                {% for race in liveRaces %}
+                    <li>
+                        <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
+                        <span class="muted">{{ race.event.name }} — départ {{ race.startTime|date('d/m/Y H:i') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p><a href="{{ path('app_live') }}">Voir le direct →</a></p>
+        </section>
+    {% endif %}
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Prochaines courses</h2>
+            {% if upcomingRaces is empty %}
+                <p class="muted">Aucune course à venir. Lancez <code>php bin/console app:ibu:sync-races</code>.</p>
+            {% else %}
+                <ul class="race-list">
+                    {% for race in upcomingRaces %}
+                        <li>
+                            <a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a>
+                            <span class="muted">{{ race.event.name }} — {{ race.startTime|date('d/m/Y H:i') }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>En tête du classement général</h2>
+            {% for gender, rows in topStandings %}
+                <h3>{{ gender == 'F' ? 'Femmes' : (gender == 'M' ? 'Hommes' : 'Mixte') }}</h3>
+                <table class="table">
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.rank }}</td>
+                                <td><a href="{{ path('app_athlete_show', { ibuId: row.athlete.ibuId }) }}">{{ row.athlete.fullName }}</a></td>
+                                <td>{{ row.athlete.nation }}</td>
+                                <td class="num">{{ row.score }} pts</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted">Aucun classement disponible. Lancez <code>php bin/console app:ibu:sync-standings</code>.</p>
+            {% endfor %}
+        </section>
+    </div>
+{% endblock %}

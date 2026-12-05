@@ -1,0 +1,8 @@
+framework:
+    router:
+        utf8: true
+
+when@prod:
+    framework:
+        router:
+            cache_dir: '%kernel.build_dir%'

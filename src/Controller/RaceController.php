@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Controller;
+
+use App\Repository\RaceRepository;
+use App\Repository\RaceResultRepository;
+use App\Service\Ibu\SeasonResolver;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class RaceController extends AbstractController
+{
+    #[Route('/races', name: 'app_races')]
+    public function list(Request $request, RaceRepository $races, SeasonResolver $seasonResolver): Response
+    {
+        $season = $request->query->get('season', $seasonResolver->current());
+        $status = $request->query->get('status', '');
+        if (!in_array($status, ['scheduled', 'live', 'finished', ''], true)) {
+            $status = '';
+        }
+
+        return $this->render('race/list.html.twig', [
+            'races' => $races->findBySeason($season, '' === $status ? null : $status),
+            'season' => $season,
+            'status' => $status,
+        ]);
+    }
+
+    #[Route('/race/{raceId}', name: 'app_race_show', requirements: ['raceId' => '[A-Za-z0-9_]+'])]
+    public function show(string $raceId, RaceRepository $races, RaceResultRepository $results): Response
+    {
+        $race = $races->findOneByRaceId($raceId);
+        if (null === $race) {
+            throw new NotFoundHttpException(sprintf('Course "%s" introuvable.', $raceId));
+        }
+
+        return $this->render('race/show.html.twig', [
+            'race' => $race,
+            'results' => $results->findByRaceOrdered($race),
+        ]);
+    }
+}

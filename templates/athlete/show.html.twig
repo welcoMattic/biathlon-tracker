@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ athlete.fullName }} - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_athletes') }}">← Athlètes</a></p>
+
+    <section class="card">
+        <h1>{{ athlete.fullName }}</h1>
+        <p class="muted">
+            {{ athlete.nation }} ·
+            {{ athlete.gender == 'F' ? 'Femmes' : (athlete.gender == 'M' ? 'Hommes' : 'Mixte') }}
+            {% if athlete.birthDate %}· né(e) le {{ athlete.birthDate|date('d/m/Y') }}{% endif %}
+        </p>
+    </section>
+
+    {% if cupStandings is not empty %}
+        <section class="card">
+            <h2>Classements Coupe du monde</h2>
+            <table class="table">
+                <thead><tr><th>Coupe</th><th>Rang</th><th>Points</th></tr></thead>
+                <tbody>
+                    {% for standing in cupStandings %}
+                        <tr>
+                            <td><a href="{{ path('app_standings', { cup: standing.cup.cupId }) }}">{{ standing.cup.name }}</a></td>
+                            <td>{{ standing.rank }}</td>
+                            <td class="num">{{ standing.score }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    <section class="card">
+        <h2>Derniers résultats</h2>
+        <table class="table">
+            <thead><tr><th>Course</th><th>Date</th><th>Rang</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
+            <tbody>
+                {% for result in recentResults %}
+                    <tr>
+                        <td><a href="{{ path('app_race_show', { raceId: result.race.raceId }) }}">{{ result.race.name }}</a></td>
+                        <td>{{ result.race.startTime|date('d/m/Y') }}</td>
+                        <td>{{ result.rank ?? '—' }}</td>
+                        <td>{{ result.resultTime ?? result.status ?? '—' }}</td>
+                        <td>{{ result.behind ?? '' }}</td>
+                        <td>{{ result.shooting ?? '' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="muted">Aucun résultat.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

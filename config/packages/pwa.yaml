@@ -1,0 +1,49 @@
+pwa:
+    image_processor: gd
+    manifest:
+        enabled: true
+        name: 'Biathlon Tracker'
+        short_name: 'Biathlon'
+        description: "Suivi des saisons de biathlon d'hiver : direct, résultats et classements Coupe du monde IBU."
+        lang: 'fr'
+        dir: 'ltr'
+        start_url: '/'
+        scope: '/'
+        display: 'standalone'
+        orientation: 'portrait'
+        background_color: '#0b1f3a'
+        theme_color: '#0b1f3a'
+        dark_theme_color: '#0b1f3a'
+        icons:
+            - src: 'icons/icon.svg'
+              sizes: [0]
+              type: 'image/svg+xml'
+            - src: 'icons/icon-192.png'
+              sizes: [192]
+              type: 'image/png'
+            - src: 'icons/icon-512.png'
+              sizes: [512]
+              type: 'image/png'
+            - src: 'icons/icon-512-maskable.png'
+              sizes: [512]
+              type: 'image/png'
+              purpose: 'maskable'
+        shortcuts:
+            - name: 'Direct'
+              short_name: 'Live'
+              url: '/live'
+              icons:
+                  - src: 'icons/icon-192.png'
+                    sizes: [192]
+            - name: 'Classements Coupe du monde'
+              short_name: 'Classements'
+              url: '/standings'
+              icons:
+                  - src: 'icons/icon-192.png'
+                    sizes: [192]
+    serviceworker:
+        enabled: true
+        src: 'sw.js'
+        scope: '/'
+        use_cache: true
+        skip_waiting: true

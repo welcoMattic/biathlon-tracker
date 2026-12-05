@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ race.name }} - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_races') }}">← Courses</a></p>
+
+    <section class="card">
+        <h1>{{ race.name }}</h1>
+        <p class="muted">
+            {{ race.event.name }} ({{ race.event.location ?? '' }})
+            — départ {{ race.startTime|date('d/m/Y H:i') }}
+            {% if race.status == 'live' %}· <span class="live-badge">EN DIRECT</span>
+            {% elseif race.status == 'finished' %}· Terminée{% endif %}
+        </p>
+    </section>
+
+    {% if race.status == 'live' or (race.startTime <= date() and race.startTime > date('-4 hours')) %}
+        {{ component('race_live_board', { raceId: race.raceId, polling: 15000 }) }}
+    {% endif %}
+
+    {% if results is not empty %}
+        <section class="card">
+            <h2>Classement de la course</h2>
+            <table class="table">
+                <thead><tr><th>Rang</th><th>Dossard</th><th>Athlète</th><th>Nation</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
+                <tbody>
+                    {% for result in results %}
+                        <tr>
+                            <td>{{ result.rank ?? '—' }}</td>
+                            <td>{{ result.bib ?? '' }}</td>
+                            <td><a href="{{ path('app_athlete_show', { ibuId: result.athlete.ibuId }) }}">{{ result.athlete.fullName }}</a></td>
+                            <td>{{ result.athlete.nation }}</td>
+                            <td>{{ result.resultTime ?? result.status ?? '—' }}</td>
+                            <td>{{ result.behind ?? '' }}</td>
+                            <td>{{ result.shooting ?? '' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}

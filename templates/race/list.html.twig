@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Courses - Biathlon Tracker{% endblock %}
+
+{% block body %}
+    <h1>Courses — saison {{ season|slice(0, 2) }}/{{ season|slice(2, 2) }}</h1>
+
+    <form method="get" class="filters">
+        <input type="text" name="season" value="{{ season }}" placeholder="Saison (ex. 2526)" size="8">
+        <select name="status">
+            <option value="">Tous les statuts</option>
+            <option value="scheduled" {{ status == 'scheduled' ? 'selected' }}>À venir</option>
+            <option value="live" {{ status == 'live' ? 'selected' }}>En direct</option>
+            <option value="finished" {{ status == 'finished' ? 'selected' }}>Terminées</option>
+        </select>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    <table class="table">
+        <thead><tr><th>Course</th><th>Événement</th><th>Départ</th><th>Statut</th></tr></thead>
+        <tbody>
+            {% for race in races %}
+                <tr>
+                    <td><a href="{{ path('app_race_show', { raceId: race.raceId }) }}">{{ race.name }}</a></td>
+                    <td>{{ race.event.name }}</td>
+                    <td>{{ race.startTime|date('d/m/Y H:i') }}</td>
+                    <td>
+                        {% if race.status == 'live' %}<span class="live-badge">EN DIRECT</span>
+                        {% elseif race.status == 'finished' %}<span class="muted">Terminée</span>
+                        {% else %}<span class="muted">À venir</span>{% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">Aucune course. Lancez <code>php bin/console app:ibu:sync-races</code>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

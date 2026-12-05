@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Suivi des saisons de biathlon d'hiver : direct, résultats et classements Coupe du monde IBU.">
+        <title>{% block title %}Biathlon Tracker{% endblock %}</title>
+        {{ pwa() }}
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('app.css') }}">
+        {% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body>
+        <header class="site-header">
+            <a class="brand" href="{{ path('app_home') }}">
+                <span class="brand-dot" aria-hidden="true"></span>
+                Biathlon Tracker
+            </a>
+            <nav class="site-nav">
+                <a href="{{ path('app_home') }}">Accueil</a>
+                <a href="{{ path('app_live') }}">Direct</a>
+                <a href="{{ path('app_races') }}">Courses</a>
+                <a href="{{ path('app_athletes') }}">Athlètes</a>
+                <a href="{{ path('app_standings') }}">Classements</a>
+            </nav>
+        </header>
+        <main class="container">
+            {% block body %}{% endblock %}
+        </main>
+        <footer class="site-footer">
+            <p>Données : datacenter officiel de l’IBU (biathlonresults.com) — actualisation périodique, pas de direct officiel.</p>
+        </footer>
+    </body>
+</html>

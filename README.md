@@ -69,6 +69,10 @@ L'API du datacenter exige un en-tête `apikey`. Par défaut, la clé publique ut
 de biathlonresults.com est récupérée automatiquement et mise en cache 24 h en base (pool `cache.ibu_api`).
 Vous pouvez aussi la fixer vous-même : `IBU_API_KEY=...` dans `.env.local`.
 
+## Déploiement (Clever Cloud)
+
+Voir [docs/deploy-clever-cloud.md](docs/deploy-clever-cloud.md) : création de l’app depuis GitHub dans la console, add-on PostgreSQL lié (`POSTGRESQL_ADDON_URI` lu automatiquement), hooks `clevercloud/`, workers queue + scheduler. Déclenchement : chaque push sur la branche suivie, ou bouton redeploy dans la console.
+
 ## Lancer le serveur
 
 ```bash

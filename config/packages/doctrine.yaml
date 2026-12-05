@@ -1,6 +1,9 @@
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
+        # Sur Clever Cloud, l'add-on PostgreSQL injecte POSTGRESQL_ADDON_URI / POSTGRESQL_ADDON_VERSION
+        # (prioritaires) ; en local, on retombe sur DATABASE_URL (.env) avec serverVersion=16.
+        url: '%env(default:app.database_url:POSTGRESQL_ADDON_URI)%'
+        server_version: '%env(default:app.pg_server_version:POSTGRESQL_ADDON_VERSION)%'
         profiling_collect_backtrace: '%kernel.debug%'
 
     orm:

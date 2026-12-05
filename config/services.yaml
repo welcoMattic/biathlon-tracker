@@ -1,4 +1,7 @@
 parameters:
+    # Utilisé comme repli quand POSTGRESQL_ADDON_URI (add-on Clever Cloud) n'est pas défini (ex. en local)
+    app.database_url: '%env(DATABASE_URL)%'
+    app.pg_server_version: '16'
 
 services:
     _defaults:

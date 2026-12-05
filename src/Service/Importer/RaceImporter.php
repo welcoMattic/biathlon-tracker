@@ -9,6 +9,7 @@ use App\Repository\RaceRepository;
 use App\Service\Ibu\IbuClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Importe le calendrier des compétitions (événements + courses) d'une saison.
@@ -21,6 +22,7 @@ final class RaceImporter
         private readonly RaceRepository $races,
         private readonly AthleteImporter $athleteImporter,
         private readonly EntityManagerInterface $em,
+        #[Target('monolog.logger.ibu')]
         private readonly LoggerInterface $ibuLogger,
     ) {
     }

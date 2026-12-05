@@ -9,6 +9,7 @@ use App\Repository\CupStandingRepository;
 use App\Service\Ibu\IbuClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Importe les classements des différentes coupes (Coupe du monde notamment) :
@@ -23,6 +24,7 @@ final class CupStandingImporter
         private readonly AthleteRepository $athletes,
         private readonly AthleteImporter $athleteImporter,
         private readonly EntityManagerInterface $em,
+        #[Target('monolog.logger.ibu')]
         private readonly LoggerInterface $ibuLogger,
     ) {
     }

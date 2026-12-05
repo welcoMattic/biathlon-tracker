@@ -18,14 +18,12 @@ services:
     App\Service\Ibu\IbuApiKeyProvider:
         arguments:
             $cache: '@cache.ibu_api'
-            $ibuLogger: '@monolog.logger.ibu'
             $apiKey: '%env(IBU_API_KEY)%'
             $siteUrl: 'https://biathlonresults.com/'
 
     App\Service\Ibu\IbuClient:
         arguments:
             $cache: '@cache.ibu_api'
-            $ibuLogger: '@monolog.logger.ibu'
             $baseUrl: 'https://biathlonresults.com/modules/sportapi/api/'
 
     App\Service\Ibu\SeasonResolver:

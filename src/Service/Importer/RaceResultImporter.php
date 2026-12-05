@@ -9,6 +9,7 @@ use App\Repository\RaceResultRepository;
 use App\Service\Ibu\IbuClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Importe les résultats (officiels ou live) d'une course et met à jour
@@ -25,6 +26,7 @@ final class RaceResultImporter
         private readonly AthleteRepository $athletes,
         private readonly AthleteImporter $athleteImporter,
         private readonly EntityManagerInterface $em,
+        #[Target('monolog.logger.ibu')]
         private readonly LoggerInterface $ibuLogger,
     ) {
     }

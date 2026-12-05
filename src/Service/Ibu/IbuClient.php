@@ -4,6 +4,7 @@ namespace App\Service\Ibu;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -22,6 +23,7 @@ final class IbuClient
         private readonly HttpClientInterface $client,
         private readonly IbuApiKeyProvider $apiKeyProvider,
         private readonly CacheItemPoolInterface $cache,
+        #[Target('monolog.logger.ibu')]
         private readonly LoggerInterface $ibuLogger,
         private readonly string $baseUrl = 'https://biathlonresults.com/modules/sportapi/api/',
     ) {

@@ -7,6 +7,7 @@ use App\Repository\AthleteRepository;
 use App\Service\Ibu\IbuClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Importe les athlètes depuis les classements Coupe du monde (total score),
@@ -18,6 +19,7 @@ final class AthleteImporter
         private readonly IbuClient $ibu,
         private readonly AthleteRepository $athletes,
         private readonly EntityManagerInterface $em,
+        #[Target('monolog.logger.ibu')]
         private readonly LoggerInterface $ibuLogger,
     ) {
     }

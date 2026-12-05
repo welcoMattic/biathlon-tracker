@@ -8,18 +8,20 @@ use App\Repository\RaceRepository;
 use App\Service\Importer\RaceResultImporter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
 #[AsCommand(
     name: 'app:ibu:sync-live',
-    description: 'Récupère les résultats des courses en cours (fenêtre live) et met à jour leur statut. À exécuter régulièrement (cron).',
+    description: 'Récupère les résultats des courses en cours (fenêtre live) et met à jour leur statut. Tâche planifiée toutes les minutes via le Scheduler.',
 )]
-final class SyncLiveCommand extends Command
+#[AsCronTask('* * * * *', method: '__invoke')]
+final class SyncLiveCommand
 {
     public function __construct(
         private readonly RaceRepository $races,
@@ -27,19 +29,14 @@ final class SyncLiveCommand extends Command
         private readonly EntityManagerInterface $em,
         private readonly MessageBusInterface $bus,
     ) {
-        parent::__construct();
     }
 
-    protected function configure(): void
-    {
-        $this->addOption('direct', 'd', InputOption::VALUE_NONE, 'Synchronise directement sans passer par la queue Messenger');
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
-        $io = new SymfonyStyle($input, $output);
+    public function __invoke(
+        OutputInterface $output,
+        #[Option(description: 'Synchronise directement sans passer par la queue Messenger', shortcut: 'd')] bool $direct = false,
+    ): int {
+        $io = new SymfonyStyle(new ArrayInput([]), $output);
         $now = new \DateTimeImmutable();
-        $direct = (bool) $input->getOption('direct');
 
         $window = $this->races->findLiveWindow($now);
         if ([] === $window) {

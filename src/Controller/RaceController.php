@@ -8,15 +8,20 @@ use App\Service\Ibu\SeasonResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class RaceController extends AbstractController
 {
     #[Route('/races', name: 'app_races')]
-    public function list(Request $request, RaceRepository $races, SeasonResolver $seasonResolver): Response
-    {
-        $season = $request->query->get('season', $seasonResolver->current());
+    public function list(
+        RaceRepository $races,
+        SeasonResolver $seasonResolver,
+        Request $request,
+        #[MapQueryParameter(filter: \FILTER_VALIDATE_REGEXP, options: ['regexp' => '/^\d{4}$/'])] ?string $season = null,
+    ): Response {
+        $season ??= $seasonResolver->current();
         $status = $request->query->get('status', '');
         if (!in_array($status, ['scheduled', 'live', 'finished', ''], true)) {
             $status = '';

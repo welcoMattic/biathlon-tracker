@@ -5,7 +5,8 @@ suivi live des courses en cours, classements des courses et classements de la Co
 
 ## Stack
 
-- **Symfony 7.3** + **Symfony UX** (Twig Components, Live Components pour le direct avec polling, Turbo, AssetMapper/Stimulus)
+- **Symfony 8.2** (PHP ≥ 8.4) + **Symfony UX 3.x** (Twig Components, Live Components pour le direct avec polling, Turbo, AssetMapper/Stimulus)
+- Nouveautés 8.x utilisées : commandes console invokables (`#[AsCommand]` + `__invoke` + `#[Option]`), `#[AsCronTask]` sur `app:ibu:sync-live` (Scheduler interne, plus de cron externe), `#[MapQueryParameter]` pour les filtres de saison, endpoint JSON `#[Serialize]` sur `/api/live`
 - **PWA** via `spomky-labs/pwa-bundle` (manifest + service worker), installable sur mobile
 - **PostgreSQL** pour les trois rôles :
   - données applicatives (Doctrine ORM)
@@ -36,13 +37,13 @@ php bin/console app:ibu:sync-all          # tout enchaîné
 
 Options communes : `--season 2526` (saison IBU), `--level 1` (1 = BMW IBU World Cup).
 
-### Cron recommandé (saison en cours)
+### Planification (Symfony 8.2 Scheduler)
 
-```cron
-# fetch live toutes les minutes pendant les week-ends de compétition
-* * * * * php /path/bin/console app:ibu:sync-live >> /var/log/biathlon-live.log 2>&1
-# données statiques toutes les heures
-0 * * * * php /path/bin/console app:ibu:sync-standings >> /var/log/biathlon.log 2>&1
+`app:ibu:sync-live` est annotée `#[AsCronTask('* * * * *')]` : lancez le scheduler en daemon (plus besoin de cron externe pour le live) :
+
+```bash
+php bin/console scheduler:run -vv
+# données statiques : cron classique ou tâche planifiée supplémentaire
 ```
 
 Consommation de la queue (fetchs live) :
@@ -50,6 +51,10 @@ Consommation de la queue (fetchs live) :
 ```bash
 php bin/console messenger:consume async -vv
 ```
+
+### Endpoint JSON (PWA / widgets)
+
+`GET /api/live` renvoie en JSON (attribut `#[Serialize]`) les courses en direct avec leurs résultats et le top 5 des classements généraux.
 
 ## Fonctionnement du live
 

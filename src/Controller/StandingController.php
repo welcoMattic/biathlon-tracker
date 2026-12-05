@@ -8,6 +8,7 @@ use App\Service\Ibu\SeasonResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -15,12 +16,13 @@ final class StandingController extends AbstractController
 {
     #[Route('/standings', name: 'app_standings')]
     public function index(
-        Request $request,
         CupRepository $cups,
         CupStandingRepository $standings,
         SeasonResolver $seasonResolver,
+        Request $request,
+        #[MapQueryParameter(filter: \FILTER_VALIDATE_REGEXP, options: ['regexp' => '/^\d{4}$/'])] ?string $season = null,
     ): Response {
-        $season = $request->query->get('season', $seasonResolver->current());
+        $season ??= $seasonResolver->current();
         $cupId = $request->query->get('cup', '');
 
         $allCups = $cups->findBySeason($season, 1);

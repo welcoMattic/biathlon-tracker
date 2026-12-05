@@ -4,33 +4,35 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4.1",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "doctrine/dbal": "^3.8",
-        "doctrine/doctrine-bundle": "^2.13",
-        "doctrine/doctrine-migrations-bundle": "^3.3",
-        "doctrine/orm": "^3.3",
+        "doctrine/dbal": "^4.0",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-migrations-bundle": "^3.5",
+        "doctrine/orm": "^3.8",
+        "dragonmantank/cron-expression": "^3.6",
         "spomky-labs/pwa-bundle": "^1.5",
-        "symfony/asset-mapper": "^7.3",
-        "symfony/console": "^7.3",
-        "symfony/doctrine-messenger": "^7.3",
-        "symfony/dotenv": "^7.3",
+        "symfony/asset-mapper": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/doctrine-messenger": "^8.2",
+        "symfony/dotenv": "^8.2",
         "symfony/flex": "^2",
-        "symfony/framework-bundle": "^7.3",
-        "symfony/http-client": "^7.3",
-        "symfony/messenger": "^7.3",
-        "symfony/monolog-bundle": "^3.10",
-        "symfony/runtime": "^7.3",
-        "symfony/twig-bundle": "^7.3",
-        "symfony/ux-live-component": "^2.30",
-        "symfony/ux-turbo": "^2.30",
-        "symfony/ux-twig-component": "^2.30",
-        "symfony/yaml": "^7.3"
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/monolog-bundle": "^3.10 || ^4.0",
+        "symfony/runtime": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-live-component": "^3.8",
+        "symfony/ux-turbo": "^3.8",
+        "symfony/ux-twig-component": "^3.8",
+        "symfony/yaml": "^8.2"
     },
     "require-dev": {
-        "symfony/debug-bundle": "^7.3",
-        "symfony/web-profiler-bundle": "^7.3"
+        "symfony/debug-bundle": "^8.2",
+        "symfony/web-profiler-bundle": "^8.2"
     },
     "config": {
         "allow-plugins": {
@@ -70,7 +72,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "^7.3"
+            "require": "^8.2"
         }
     }
 }

@@ -43,7 +43,7 @@ Options communes : `--season 2526` (saison IBU), `--level 1` (1 = BMW IBU World 
 `app:ibu:sync-live` est annotée `#[AsCronTask('* * * * *')]` : lancez le scheduler en daemon (plus besoin de cron externe pour le live) :
 
 ```bash
-php bin/console scheduler:run -vv
+php bin/console messenger:consume scheduler -vv   # en Symfony 8.2, les tâches planifiées passent par le transport Messenger 'scheduler' (plus de commande scheduler:run)
 # données statiques : cron classique ou tâche planifiée supplémentaire
 ```
 

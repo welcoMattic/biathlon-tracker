@@ -37,7 +37,7 @@
 | `CC_HEALTH_CHECK_PATH` | `/cc-health` | healthcheck (listener `HealthCheckListener`, sans DB, prioritaire) |
 | `CC_POST_BUILD_HOOK` | `./clevercloud/post-build.sh` | `importmap:install` (assets/vendor est gitignored) + `asset-map:compile` + `cache:warmup` + migrations Doctrine + setup queue Messenger — une seule fois par commit |
 | `CC_WORKER_COMMAND_0` | `php bin/console messenger:consume async --time-limit=3500` | consommation de la queue (fetchs live) |
-| `CC_WORKER_COMMAND_1` | `php bin/console scheduler:run` | scheduler interne : `app:ibu:sync-live` toutes les minutes (`#[AsCronTask]`) |
+| `CC_WORKER_COMMAND_1` | `php bin/console messenger:consume scheduler` | scheduler interne (transport Messenger `scheduler`) : `app:ibu:sync-live` toutes les minutes (`#[AsCronTask]`) — en 8.2, plus de commande `scheduler:run` |
 | `IBU_API_KEY` | *(optionnel)* | clé API IBU ; si vide, elle est récupérée automatiquement sur biathlonresults.com et cachée 24 h en base |
 | `MESSENGER_TRANSPORT_DSN` | `doctrine://default?queue_name=biathlon_messages` | queue dans la même base PostgreSQL (déjà la valeur par défaut du `.env`) |
 
@@ -57,9 +57,9 @@ curl https://<app>.cleverapps.io/health        # -> OK
 curl https://<app>.cleverapps.io/api/live | head # JSON : courses live + top classements
 ```
 
-Ordre des opérations : composer install (auto) → `post-build.sh` (importmap + assets + cache + migrations + queue) → démarrage → healthcheck `GET /cc-health` → workers (`messenger:consume`, `scheduler:run`).
+Ordre des opérations : composer install (auto) → `post-build.sh` (importmap + assets + cache + migrations + queue) → démarrage → healthcheck `GET /cc-health` → workers (`messenger:consume async`, `messenger:consume scheduler`).
 
-Le premier sync IBU se fait au premier démarrage via `CC_WORKER_COMMAND_1` (`scheduler:run` lance `app:ibu:sync-live` chaque minute) ; pour un premier peuplement immédiat : `clever run "php bin/console app:ibu:sync-all"` ou via la console.
+Le premier sync IBU se fait au premier démarrage via `CC_WORKER_COMMAND_1` (`messenger:consume scheduler` lance `app:ibu:sync-live` chaque minute) ; pour un premier peuplement immédiat : `clever run "php bin/console app:ibu:sync-all"` ou via la console.
 
 ## Notes
 

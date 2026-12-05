@@ -17,8 +17,14 @@ php bin/console asset-map:compile --env=prod --no-debug
 echo "==> Warming up the cache"
 php bin/console cache:warmup --env=prod --no-debug
 
-echo "==> Doctrine migrations"
-php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=prod --no-debug
+# Migrations et queue uniquement si l'add-on PostgreSQL est lié (POSTGRESQL_ADDON_URI injecté).
+# Sans add-on, le build ne doit pas échouer : l'app démarre avec une base vide.
+if [ -n "${POSTGRESQL_ADDON_URI:-}" ]; then
+    echo "==> Doctrine migrations"
+    php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=prod --no-debug
 
-echo "==> Messenger transports"
-php bin/console messenger:setup-transports --no-interaction --env=prod --no-debug
+    echo "==> Messenger transports"
+    php bin/console messenger:setup-transports --no-interaction --env=prod --no-debug
+else
+    echo "==> Aucun add-on PostgreSQL lié : migrations ignorées pour ce build"
+fi

@@ -2,11 +2,16 @@
 
 namespace App\Twig;
 
+use Symfony\Component\Asset\Packages;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Extension\AbstractExtension;
 
 final class AppExtension extends AbstractExtension
 {
+    public function __construct(private readonly Packages $packages)
+    {
+    }
+
     private const ALPHA3_TO_ALPHA2 = [
         'AUT' => 'at', 'BEL' => 'be', 'BUL' => 'bg', 'CAN' => 'ca', 'CHN' => 'cn',
         'CRO' => 'hr', 'CZE' => 'cz', 'DEN' => 'dk', 'ESP' => 'es', 'EST' => 'ee',
@@ -32,7 +37,7 @@ final class AppExtension extends AbstractExtension
 
         return sprintf(
             '<img class="flag" src="%s" alt="" width="18" height="13" loading="lazy" decoding="async">',
-            htmlspecialchars('/assets/icons/flags/'.$alpha2.'.svg', \ENT_QUOTES)
+            htmlspecialchars($this->packages->getUrl('icons/flags/'.$alpha2.'.svg'), \ENT_QUOTES)
         );
     }
 

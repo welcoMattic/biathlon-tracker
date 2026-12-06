@@ -56,17 +56,26 @@
             <h2>Classement de la course</h2>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>Rang</th><th>Dossard</th><th>Athlète</th><th>Nation</th><th>Temps</th><th>Écart</th><th>Tir</th></tr></thead>
+                    <thead><tr><th>Rang</th><th>Dossard</th><th>Athlète</th><th>Nation</th><th>Temps</th><th>Écart</th><th>Tir (par poste)</th></tr></thead>
                     <tbody>
                         {% for result in results %}
-                            <tr>
+                            <tr class="{{ result.rank <= 3 ? 'top3' : '' }}">
                                 <td class="rank">{{ result.rank|medal }}</td>
-                                <td class="mono muted">{{ result.bib ?? '' }}</td>
+                                <td class="mono muted">{{ result.bib ?? '' }}{% if result.leg %}<span class="muted">·{{ result.leg }}</span>{% endif %}</td>
                                 <td class="athlete-cell"><a href="{{ path('app_athlete_show', { ibuId: result.athlete.ibuId }) }}">{{ result.athlete.fullName }}</a></td>
                                 <td class="mono">{{ result.athlete.nation|nation_flag|raw }} {{ result.athlete.nation }}</td>
                                 <td class="mono">{{ result.resultTime ?? result.status ?? '—' }}</td>
                                 <td class="mono muted">{{ result.behind ?? '' }}</td>
-                                <td class="mono">{{ result.shooting ?? '' }}</td>
+                                <td class="shooting-cell">
+                                    {% if result.shooting %}
+                                        {% for stage in result.shooting|split('+') %}
+                                            <span class="shoot {{ stage == '0' ? 'hit' : 'miss' }}">{{ stage }}</span>
+                                        {% endfor %}
+                                        {% if result.shootingMisses is not null %}<span class="mono muted shoot-total">{{ result.shootingMisses }} faute{{ result.shootingMisses > 1 ? 's' : '' }}</span>{% endif %}
+                                    {% else %}
+                                        <span class="muted">—</span>
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>

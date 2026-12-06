@@ -38,6 +38,18 @@ class RaceResult
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $shooting = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $shootingMisses = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $runTime = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $leg = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $legRank = null;
+
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $status = null;
 
@@ -134,6 +146,54 @@ class RaceResult
     public function setShooting(?string $shooting): static
     {
         $this->shooting = $shooting;
+
+        return $this;
+    }
+
+    public function getShootingMisses(): ?int
+    {
+        return $this->shootingMisses;
+    }
+
+    public function setShootingMisses(?int $shootingMisses): static
+    {
+        $this->shootingMisses = $shootingMisses;
+
+        return $this;
+    }
+
+    public function getRunTime(): ?string
+    {
+        return $this->runTime;
+    }
+
+    public function setRunTime(?string $runTime): static
+    {
+        $this->runTime = $runTime;
+
+        return $this;
+    }
+
+    public function getLeg(): ?int
+    {
+        return $this->leg;
+    }
+
+    public function setLeg(?int $leg): static
+    {
+        $this->leg = $leg;
+
+        return $this;
+    }
+
+    public function getLegRank(): ?int
+    {
+        return $this->legRank;
+    }
+
+    public function setLegRank(?int $legRank): static
+    {
+        $this->legRank = $legRank;
 
         return $this;
     }

@@ -59,6 +59,9 @@ final class RaceResultImporter
         }
 
         foreach ($rows as $row) {
+            if (!empty($row['IsTeam'])) {
+                continue;
+            }
             $athlete = $this->athleteImporter->upsertAthlete($row, $race->getGender());
             if (null === $athlete) {
                 continue;
@@ -70,9 +73,13 @@ final class RaceResultImporter
             $result->setAthlete($athlete);
             $result->setRank($this->intOrNull($row['Rank'] ?? null));
             $result->setBib($this->intOrNull($row['Bib'] ?? $row['BibNumber'] ?? null));
-            $result->setResultTime($this->strOrNull($row, ['Time', 'Result', 'RaceTime', 'TotalTime']));
+            $result->setResultTime($this->strOrNull($row, ['Result', 'TotalTime', 'Time', 'RaceTime']));
             $result->setBehind($this->strOrNull($row, ['Behind', 'Diff', 'Gap']));
-            $result->setShooting($this->strOrNull($row, ['Shooting', 'Shootings', 'Shots']));
+            $result->setShooting($this->strOrNull($row, ['Shootings', 'Shooting', 'Shots']));
+            $result->setShootingMisses($this->intOrNull($row['ShootingTotal'] ?? null));
+            $result->setRunTime($this->strOrNull($row, ['RunTime']));
+            $result->setLeg($this->intOrNull($row['Leg'] ?? null));
+            $result->setLegRank($this->intOrNull($row['LegRank'] ?? null));
             $result->setStatus($this->strOrNull($row, ['Status', 'ResultStatus']));
             $result->touch();
             $this->em->persist($result);

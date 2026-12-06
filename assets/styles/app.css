@@ -441,6 +441,47 @@ a, button, .chip, .theme-toggle, .tabbar a {
     background: var(--card, #fff);
 }
 
+.shooting-cell {
+    white-space: nowrap;
+}
+
+.shoot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5em;
+    height: 1.5em;
+    padding: 0 0.25em;
+    margin-right: 3px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.shoot.hit {
+    background: var(--ok);
+    color: #fff;
+}
+
+.shoot.miss {
+    background: var(--accent);
+    color: #fff;
+}
+
+.shoot-total {
+    margin-left: 0.35em;
+    font-size: 0.78rem;
+}
+
+.table tr.top3 td {
+    background: var(--accent-soft);
+}
+
+.table tr.top3 td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
 /* ---------- Forms ---------- */
 .filters {
     display: flex;
